@@ -139,7 +139,7 @@ try {
   ({MeshoptDecoder} = await import('three/addons/libs/meshopt_decoder.module.js'));
 } catch (e) { fail('The 3D library could not be loaded. Check your internet connection and reload.'); throw e; }
 /* ---------- festival files (in the same folder), with real download progress ---------- */
-const ASSET_FILES = {sky:['assets/sky_night.jpg',181375], env:['assets/env_night.png',75013], ground:['assets/ground_light.png',616151], g_mask:['assets/g_mask.png',900201], g_rough:['assets/g_rough.jpg',372800], g_grass_a:['assets/g_grass_a.jpg',326534], g_grass_n:['assets/g_grass_n.jpg',1069136], g_mud_a:['assets/g_mud_a.jpg',194286], g_mud_n:['assets/g_mud_n.jpg',740270], g_grav_a:['assets/g_grav_a.jpg',467875], g_grav_n:['assets/g_grav_n.jpg',636984], p_wood_a:['assets/p_wood_a.jpg',80137], p_wood_n:['assets/p_wood_n.jpg',22518], p_wood_r:['assets/p_wood_r.jpg',61998], p_osb_a:['assets/p_osb_a.jpg',93923], p_osb_n:['assets/p_osb_n.jpg',26213], p_osb_r:['assets/p_osb_r.jpg',67678], p_metal_a:['assets/p_metal_a.jpg',21061], p_metal_n:['assets/p_metal_n.jpg',17047], p_metal_r:['assets/p_metal_r.jpg',15806], p_bark_a:['assets/p_bark_a.jpg',89239], p_bark_n:['assets/p_bark_n.jpg',231087], p_bark_r:['assets/p_bark_r.jpg',53607], p_fab_n:['assets/p_fab_n.jpg',28908], p_fab_r:['assets/p_fab_r.jpg',58596], music:['assets/music.mp3',4001167], beatmap:['assets/beatmap.json',13529], crowd:['assets/crowd.json',1723967], sfx_murmur_a:['assets/sfx_murmur_a.mp3',312887], sfx_murmur_b:['assets/sfx_murmur_b.mp3',246745], sfx_bar:['assets/sfx_bar.mp3',348936], sfx_sizzle:['assets/sfx_sizzle.mp3',156779], sfx_cheer:['assets/sfx_cheer.mp3',123238], sfx_steps:['assets/sfx_steps.mp3',116028]};
+const ASSET_FILES = {sky:['sky_night.jpg',181375], env:['env_night.png',75013], ground:['ground_light.png',616151], g_mask:['g_mask.png',900201], g_rough:['g_rough.jpg',372800], g_grass_a:['g_grass_a.jpg',326534], g_grass_n:['g_grass_n.jpg',1069136], g_mud_a:['g_mud_a.jpg',194286], g_mud_n:['g_mud_n.jpg',740270], g_grav_a:['g_grav_a.jpg',467875], g_grav_n:['g_grav_n.jpg',636984], p_wood_a:['p_wood_a.jpg',80137], p_wood_n:['p_wood_n.jpg',22518], p_wood_r:['p_wood_r.jpg',61998], p_osb_a:['p_osb_a.jpg',93923], p_osb_n:['p_osb_n.jpg',26213], p_osb_r:['p_osb_r.jpg',67678], p_metal_a:['p_metal_a.jpg',21061], p_metal_n:['p_metal_n.jpg',17047], p_metal_r:['p_metal_r.jpg',15806], p_bark_a:['p_bark_a.jpg',89239], p_bark_n:['p_bark_n.jpg',231087], p_bark_r:['p_bark_r.jpg',53607], p_fab_n:['p_fab_n.jpg',28908], p_fab_r:['p_fab_r.jpg',58596], music:['music.mp3',4001167], beatmap:['beatmap.json',13529], crowd:['crowd.json',1723967], sfx_murmur_a:['sfx_murmur_a.mp3',312887], sfx_murmur_b:['sfx_murmur_b.mp3',246745], sfx_bar:['sfx_bar.mp3',348936], sfx_sizzle:['sfx_sizzle.mp3',156779], sfx_cheer:['sfx_cheer.mp3',123238], sfx_steps:['sfx_steps.mp3',116028]};
 // brand venues (December 2026): X = Heineken, Y = Spa; original = old design, redesign = new design. Only the models this
 // page needs are downloaded: the two of the walk's conditions, the version of a still image, or (practice) the two heaviest
 // for the speed check.
@@ -148,7 +148,7 @@ const MODEL_BYTES = {HeinekenOld:2041768, HeinekenNew:9620580, SpaOld:701304, Sp
 { const q = new URLSearchParams(location.search), h = location.hash.slice(1), mode = q.get('mode') || (h==='practice' ? 'practice' : h.startsWith('still-') ? 'still' : 'walk');
   const need = mode==='practice' ? ['HeinekenNew','SpaNew'] : mode==='still' ? [MODEL_OF[q.get('inst') || (h.startsWith('still-') ? h.slice(6) : 'X_orig')]]
     : [MODEL_OF[q.get('left')||'X_orig'], MODEL_OF[q.get('right')||'Y_red']];
-  for (const n of new Set(need.filter(Boolean))) ASSET_FILES['m_'+n] = ['assets/models/'+n+'.glb', MODEL_BYTES[n]]; }
+  for (const n of new Set(need.filter(Boolean))) ASSET_FILES['m_'+n] = [''+n+'.glb', MODEL_BYTES[n]]; }
 const assetBuf = {};
 try {
   const total = Object.values(ASSET_FILES).reduce((a,[,b])=>a+b,0); const got = {};
@@ -957,7 +957,7 @@ const MODEL_CACHE = {};
 async function getModel(name){
   if (MODEL_CACHE[name]) return MODEL_CACHE[name];
   let blob = assetBuf['m_'+name];
-  if (!blob){ const r = await fetch(`assets/models/${name}.glb`); if (!r.ok) throw new Error(name+' '+r.status); blob = await r.blob(); assetBuf['m_'+name] = blob; }
+  if (!blob){ const r = await fetch(`${name}.glb`); if (!r.ok) throw new Error(name+' '+r.status); blob = await r.blob(); assetBuf['m_'+name] = blob; }
   const ab = await blob.arrayBuffer();
   return MODEL_CACHE[name] = await new Promise((res, rej) => GLTF.parse(ab, '', res, rej)); }
 // soft light for the models at night: a dark room whose four walls glow the same warm colour (so both sides get the same
@@ -1237,7 +1237,7 @@ function venueBlocksLine(v, ax, az, bx, bz){ const a = v.area; if (Math.max(ax, 
    only what the visitor does (standing on the SPA button, throwing a beer mat) changes what that visitor sees. ---------- */
 const PROOST_T = 75;                  // walk time (s) of the proost moment in Heineken new
 const PROOST_LEN = 18;                // how long the show lasts (s)
-const DJ_BPM = 120;                   // the DJ booth track (assets/dj_heineken.mp3, made by harness/make_dj_track.py)
+const DJ_BPM = 120;                   // the DJ booth track (dj_heineken.mp3, made by harness/make_dj_track.py)
 const DJ_LOOP = 32, DJ_PAD = .5;      // loop length and padding of that file (s)
 const V3 = THREE.Vector3;
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x-a)/(b-a))); return t*t*(3-2*t); };
@@ -1538,7 +1538,7 @@ canvas.addEventListener('mouseup', e => { if (!running || paused || !dragMode ||
 
 /* ---- sound: the DJ booth (positional, only near the installation), the proost cheer, the beer-mat plop, the mirror chime ---- */
 let DJ_BUF = null, DJ_AB = null; const VSND = {started:false, cheered:false};
-async function preloadDJ(){ if (DJ_AB) return; try { const r = await fetch('assets/dj_heineken.mp3'); if (r.ok) DJ_AB = await r.arrayBuffer(); } catch(e){} }
+async function preloadDJ(){ if (DJ_AB) return; try { const r = await fetch('dj_heineken.mp3'); if (r.ok) DJ_AB = await r.arrayBuffer(); } catch(e){} }
 async function venueSound(){ if (!ac || !SND || VSND.started) return; const H = Object.values(inst).map(s => s.b.show).filter(Boolean)[0]; if (!H) return; VSND.started = true;
   try { if (!DJ_BUF && DJ_AB) DJ_BUF = await new Promise((res, rej) => { const p = ac.decodeAudioData(DJ_AB.slice(0), res, rej); if (p && p.then) p.then(res, rej); }); } catch(e){ DJ_BUF = null; }
   if (!DJ_BUF || !ac) return;
